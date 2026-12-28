@@ -1,0 +1,11 @@
+{
+  "name": "hiet-campus-pulse-aws",
+  "version": "1.0.0",
+  "description": "HIET Campus Pulse: Library Seat Finder, Mess Feedback & Hostel Wi-Fi Tracker built for AWS Free Tier (Techfest IIT Bombay x AWS ShipIt Challenge)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check backend/handler.mjs && node --check web/app.js && node --test tests/*.test.mjs"
+  },
+  "license": "MIT"
+}

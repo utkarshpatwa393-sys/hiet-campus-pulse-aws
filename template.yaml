@@ -1,0 +1,86 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  HIET Campus Pulse - Serverless Library Seat Finder, Mess Feedback & Wi-Fi Tracker
+  architected strictly within the AWS Free Tier.
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 10
+    MemorySize: 128
+
+Resources:
+  CampusPulseTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: hiet-campus-pulse-state
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+
+  CampusPulseApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+
+  CampusPulseFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: handler.handler
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref CampusPulseTable
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CampusPulseTable
+      Events:
+        GetCampusState:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref CampusPulseApi
+            Path: /api/campus-state
+            Method: GET
+        ToggleSeat:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref CampusPulseApi
+            Path: /api/seats/toggle
+            Method: POST
+        SubmitMessFeedback:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref CampusPulseApi
+            Path: /api/mess/feedback
+            Method: POST
+        ReportWifiIssue:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref CampusPulseApi
+            Path: /api/wifi/report
+            Method: POST
+
+Outputs:
+  HttpApiUrl:
+    Description: API Gateway HTTP API endpoint URL
+    Value: !Sub "https://${CampusPulseApi}.execute-api.${AWS::Region}.amazonaws.com"
+  DynamoTableName:
+    Description: DynamoDB table storing campus state
+    Value: !Ref CampusPulseTable

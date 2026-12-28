@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>HIET Campus Pulse — Library Seats, Mess Feedback &amp; Wi-Fi Tracker</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand-wrap">
+        <span class="aws-badge">AWS Free Tier Project</span>
+        <h1>HIET Campus Pulse</h1>
+        <p class="subtitle">
+          Real-time Library Seat Finder, Hostel Mess Feedback &amp; Campus Wi-Fi Health for
+          <strong>Hi-Tech Institute of Engineering &amp; Technology (HIET)</strong>
+        </p>
+      </div>
+      <div class="header-actions">
+        <div class="api-pill" id="sync-status" aria-live="polite">Local Free-Tier Demo Mode</div>
+        <button type="button" class="btn-secondary" id="open-arch-btn">AWS Architecture</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="kpi-strip" aria-label="Campus live overview">
+        <article class="kpi-card">
+          <span class="kpi-label">Library Seats Open</span>
+          <strong class="kpi-value" id="kpi-seats">--</strong>
+          <span class="kpi-meta" id="kpi-seats-meta">Across 3 zones</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Mess Satisfaction</span>
+          <strong class="kpi-value" id="kpi-mess">--</strong>
+          <span class="kpi-meta" id="kpi-mess-meta">Today's meal ratings</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Active Wi-Fi Alerts</span>
+          <strong class="kpi-value" id="kpi-wifi">--</strong>
+          <span class="kpi-meta" id="kpi-wifi-meta">Campus blocks monitored</span>
+        </article>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="Campus modules">
+        <button type="button" role="tab" aria-selected="true" aria-controls="panel-library" id="tab-library">
+          Library Seat Finder
+        </button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="panel-mess" id="tab-mess">
+          Mess Feedback Hub
+        </button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="panel-wifi" id="tab-wifi">
+          Hostel Wi-Fi Tracker
+        </button>
+      </nav>
+
+      <section id="panel-library" role="tabpanel" aria-labelledby="tab-library" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Central Library Seat Map</h2>
+            <p>Click any seat to check in or release it in real time.</p>
+          </div>
+          <div class="filters">
+            <label class="inline-field">
+              <span>Your Name (Check-in)</span>
+              <input type="text" id="student-name" value="Utkarsh Patwa" maxlength="40" />
+            </label>
+            <label class="inline-field">
+              <span>Zone</span>
+              <select id="filter-zone">
+                <option value="all">All Zones</option>
+                <option value="Ground Reading Hall">Ground Reading Hall</option>
+                <option value="Silent Study Pods">Silent Study Pods</option>
+                <option value="Cloud & AI Lab">Cloud &amp; AI Lab</option>
+              </select>
+            </label>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="filter-available" />
+              <span>Available only</span>
+            </label>
+            <label class="checkbox-pill">
+              <input type="checkbox" id="filter-power" />
+              <span>Power outlet</span>
+            </label>
+          </div>
+        </div>
+        <div class="seat-grid" id="seat-grid" aria-live="polite"></div>
+      </section>
+
+      <section id="panel-mess" role="tabpanel" aria-labelledby="tab-mess" class="panel" hidden>
+        <div class="two-col">
+          <div>
+            <h2>Submit Mess Meal Feedback</h2>
+            <form id="mess-form" novalidate>
+              <div class="field">
+                <label for="mess-meal">Meal Slot</label>
+                <span id="mess-meal-hint" class="hint">Select the meal you are reviewing today.</span>
+                <select id="mess-meal" required data-error="mess-meal-error" aria-describedby="mess-meal-hint">
+                  <option value="">Choose meal...</option>
+                  <option value="Breakfast">Breakfast</option>
+                  <option value="Lunch">Lunch</option>
+                  <option value="Snacks">Snacks</option>
+                  <option value="Dinner">Dinner</option>
+                </select>
+                <div id="mess-meal-error" class="error-msg">
+                  <span role="img" aria-label="Error">❌</span> Please choose a meal slot.
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="mess-rating">Quality Rating (1–5)</label>
+                <span id="mess-rating-hint" class="hint">1 = Poor, 5 = Excellent</span>
+                <input
+                  type="number"
+                  id="mess-rating"
+                  min="1"
+                  max="5"
+                  step="1"
+                  value="4"
+                  required
+                  data-error="mess-rating-error"
+                  aria-describedby="mess-rating-hint"
+                />
+                <div id="mess-rating-error" class="error-msg">
+                  <span role="img" aria-label="Error">❌</span> Enter a rating from 1 to 5.
+                </div>
+              </div>
+
+              <fieldset class="field tag-fieldset">
+                <legend>Highlights / Issues (Optional)</legend>
+                <div class="tag-chips">
+                  <label class="checkbox-pill"><input type="checkbox" name="messTag" value="Hot & Fresh" /><span>Hot &amp; Fresh</span></label>
+                  <label class="checkbox-pill"><input type="checkbox" name="messTag" value="Hygienic" /><span>Hygienic</span></label>
+                  <label class="checkbox-pill"><input type="checkbox" name="messTag" value="Needs Salt/Spice Fix" /><span>Needs Spice Fix</span></label>
+                  <label class="checkbox-pill"><input type="checkbox" name="messTag" value="Queue Long" /><span>Queue Long</span></label>
+                </div>
+              </fieldset>
+
+              <div class="field">
+                <label for="mess-comment">Detailed Feedback</label>
+                <span id="mess-comment-hint" class="hint">Minimum 8 characters mentioning taste, hygiene, or service.</span>
+                <textarea
+                  id="mess-comment"
+                  rows="3"
+                  required
+                  minlength="8"
+                  maxlength="300"
+                  placeholder="e.g., Dal and chapati were fresh; water cooler refilled quickly."
+                  data-error="mess-comment-error"
+                  aria-describedby="mess-comment-hint"
+                ></textarea>
+                <div id="mess-comment-error" class="error-msg">
+                  <span role="img" aria-label="Error">❌</span> Enter at least 8 characters of feedback.
+                </div>
+              </div>
+
+              <button type="submit" class="btn-primary">Post Feedback</button>
+            </form>
+          </div>
+
+          <div>
+            <h2>Recent Mess Feedback &amp; Meal Breakdown</h2>
+            <div id="mess-summary" class="summary-bars"></div>
+            <ul id="mess-feed" class="feed-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="panel-wifi" role="tabpanel" aria-labelledby="tab-wifi" class="panel" hidden>
+        <div class="two-col">
+          <div>
+            <h2>Report Campus Wi-Fi Issue</h2>
+            <form id="wifi-form" novalidate>
+              <div class="field">
+                <label for="wifi-block">Hostel / Campus Block</label>
+                <span id="wifi-block-hint" class="hint">Pick the building experiencing connectivity issues.</span>
+                <select id="wifi-block" required data-error="wifi-block-error" aria-describedby="wifi-block-hint">
+                  <option value="">Select block...</option>
+                  <option value="Hostel Block A">Hostel Block A</option>
+                  <option value="Hostel Block B">Hostel Block B</option>
+                  <option value="Hostel Block C">Hostel Block C</option>
+                  <option value="Academic Block">Academic Block</option>
+                  <option value="Central Library">Central Library</option>
+                </select>
+                <div id="wifi-block-error" class="error-msg">
+                  <span role="img" aria-label="Error">❌</span> Please select a block.
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="wifi-floor">Floor / Room Area</label>
+                <span id="wifi-floor-hint" class="hint">Example: 2nd Floor or CS Lab 3</span>
+                <input
+                  type="text"
+                  id="wifi-floor"
+                  required
+                  maxlength="30"
+                  placeholder="2nd Floor"
+                  data-error="wifi-floor-error"
+                  aria-describedby="wifi-floor-hint"
+                />
+                <div id="wifi-floor-error" class="error-msg">
+                  <span role="img" aria-label="Error">❌</span> Enter the floor or area name.
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="wifi-severity">Issue Severity</label>
+                <select id="wifi-severity" required data-error="wifi-severity-error">
+                  <option value="Slow">Slow (&lt; 25 Mbps)</option>
+                  <option value="Intermittent">Intermittent Drops</option>
+                  <option value="Offline">Completely Offline</option>
+                </select>
+                <div id="wifi-severity-error" class="error-msg">
+                  <span role="img" aria-label="Error">❌</span> Select issue severity.
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="wifi-speed">Measured Speed (Mbps)</label>
+                <span id="wifi-speed-hint" class="hint">0 if disconnected (0–1000 Mbps)</span>
+                <input
+                  type="number"
+                  id="wifi-speed"
+                  min="0"
+                  max="1000"
+                  value="12"
+                  required
+                  data-error="wifi-speed-error"
+                  aria-describedby="wifi-speed-hint"
+                />
+                <div id="wifi-speed-error" class="error-msg">
+                  <span role="img" aria-label="Error">❌</span> Enter a valid speed between 0 and 1000 Mbps.
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="wifi-notes">Symptoms</label>
+                <span id="wifi-notes-hint" class="hint">At least 5 characters describing the issue.</span>
+                <textarea
+                  id="wifi-notes"
+                  rows="2"
+                  required
+                  minlength="5"
+                  maxlength="240"
+                  placeholder="e.g., Auth portal times out after 9 PM."
+                  data-error="wifi-notes-error"
+                  aria-describedby="wifi-notes-hint"
+                ></textarea>
+                <div id="wifi-notes-error" class="error-msg">
+                  <span role="img" aria-label="Error">❌</span> Enter at least 5 characters describing the symptoms.
+                </div>
+              </div>
+
+              <button type="submit" class="btn-primary">Log Wi-Fi Report</button>
+            </form>
+          </div>
+
+          <div>
+            <h2>Live Block Telemetry &amp; Outage Feed</h2>
+            <ul id="wifi-feed" class="feed-list"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="arch-dialog" aria-labelledby="arch-title" closedby="any">
+      <div class="dialog-head">
+        <h1 id="arch-title">AWS Free Tier Architecture</h1>
+        <form method="dialog">
+          <button value="close" class="btn-secondary" autofocus>Close</button>
+        </form>
+      </div>
+      <p>
+        <strong>HIET Campus Pulse</strong> runs strictly inside AWS Free Tier limits:
+      </p>
+      <ul class="arch-list">
+        <li><strong>Frontend Hosting:</strong> AWS Amplify Hosting / Amazon S3 + CloudFront (zero-cost static edge delivery).</li>
+        <li><strong>Compute API:</strong> AWS Lambda (Node.js 20, 128 MB) via Amazon API Gateway HTTP API (<code>backend/handler.mjs</code> + <code>template.yaml</code>).</li>
+        <li><strong>Database:</strong> Amazon DynamoDB On-Demand / 25 GB Free Tier table (<code>hiet-campus-pulse-state</code>) with offline browser cache fallback.</li>
+      </ul>
+      <div class="field api-config-box">
+        <label for="api-endpoint-input">Optional Live AWS API Gateway URL</label>
+        <span id="api-endpoint-hint" class="hint">Leave blank for instant browser persistence, or paste your SAM deployed HttpApiUrl.</span>
+        <input
+          type="url"
+          id="api-endpoint-input"
+          placeholder="https://your-api-id.execute-api.ap-south-1.amazonaws.com"
+          aria-describedby="api-endpoint-hint"
+        />
+        <div class="dialog-actions">
+          <button type="button" id="save-api-btn" class="btn-primary">Connect API</button>
+          <button type="button" id="reset-demo-btn" class="btn-secondary">Reset Demo Data</button>
+        </div>
+      </div>
+    </dialog>
+
+    <footer class="site-footer">
+      Built by <strong>Utkarsh Patwa</strong> (<code>@utkarshx96</code>) · HIET Ghaziabad · Techfest, IIT Bombay x AWS ShipIt Challenge
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
